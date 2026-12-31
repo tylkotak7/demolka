@@ -1016,8 +1016,16 @@ dialog.card::backdrop{background:#090c11c9}
 #end .shattered .round-score::after{content:"";position:absolute;inset:0;background:#080808ca;clip-path:polygon(0 10%,14% 33%,9% 40%,24% 61%,11% 40%,17% 33%,0 4%,0 0,100% 0,100% 15%,88% 40%,92% 49%,80% 75%,90% 49%,85% 40%,100% 10%,100% 0,0 0);pointer-events:none}
 .reportChip{position:fixed;width:10px;height:10px;background:#ffbc46;box-shadow:inset -3px -3px #0005;z-index:121;pointer-events:none}
 /* Niskie okno na komputerze: „Jeszcze raz” ma być widoczne bez przewijania. */
-@media(orientation:landscape) and (max-height:740px){#end .round-again{position:sticky;bottom:0;z-index:3;padding:4px 0;background:#29292c}}
-@media(max-height:740px){#end{padding:6px}#end .screen-card{padding-block:5px}#end .btn{min-height:40px}#end .round-score{padding:3px}#end #eStars{margin:2px}#end .end-visuals #endRoute{width:76px}#wreckList div{padding-block:2px}}
+/* Przyciski końca rundy stoją zawsze na dole karty, wyniki przewijają się nad nimi. */
+#end .screen-card,#end .card.screen-card{padding-bottom:0}
+#end .end-foot{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;padding:7px 0 10px;background:#29292c;box-shadow:0 -10px 12px -4px #29292c}
+#end .end-foot .round-again,#end .end-foot .end-links{display:contents}
+#end .end-foot .btn{margin:0;min-width:0;padding:4px 6px;font-size:clamp(11px,3.3vw,16px)}
+#end .end-foot .round-again .btn,#end .end-foot .round-again:has(#nextMap.hide) #again{grid-column:auto}
+#end .end-foot .campaign-first #nextMap{grid-column:1/-1;order:-1}
+#end .end-foot:has(#nextMap:not(.hide)):has(#showUpgradesEnd.hide):not(:has(.campaign-first)) #toMenu{grid-column:1/-1}
+@media(orientation:landscape) and (max-height:740px){#end .end-foot{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:4px 0 6px}#end .end-foot .btn.btn.btn{grid-column:auto!important;font-size:12px}}
+@media(max-height:740px){#end{padding:6px}#end .screen-card{padding-top:5px}#end .btn{min-height:40px}#end .round-score{padding:3px}#end #eStars{margin:2px}#end .end-visuals #endRoute{width:76px}#wreckList div{padding-block:2px}}
 /* Widoczna panorama pod płytami. Cień przylega do przycisków. */
 #mainMenu .menu-actions{width:100%;margin-inline:auto;max-width:500px;background:none}
 #mainMenu .menu-actions button{filter:drop-shadow(0 3px 2px #1e110984)}
@@ -1182,7 +1190,7 @@ dialog.card::backdrop{background:#090c11c9}
 #mainMenu #demoCity3{flex:1;min-width:0}
 #mainMenu .withEgg #demoCity3{padding-inline:3%;gap:6px;font-size:clamp(13px,min(4vw,2.5dvh),20px)}
 .withEgg #city3St,#eggPick[hidden],#eggGain[hidden],#eggPlay[hidden],#eggFeed[hidden],#eggClose[hidden],#eggSteps[hidden]{display:none!important}
-#eggGain,#eggDialog button{border:2px solid #bf8df5;border-radius:12px;background:linear-gradient(#60388f,#281542);color:#fff;font:800 13px Rubik,sans-serif;padding:6px 10px}
+#eggDialog button{border:2px solid #bf8df5;border-radius:12px;background:linear-gradient(#60388f,#281542);color:#fff;font:800 13px Rubik,sans-serif;padding:6px 10px}
 #mainMenu #eggPick{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:2px;width:35%;min-width:0;padding:0 clamp(9px,2.8vw,14px) 0 clamp(5px,1.6vw,8px);border:0;background:none;color:#fff4d8;cursor:pointer;
  font:400 clamp(11px,min(3.3vw,2.3dvh),15px)/1 Bungee,Rubik,sans-serif;text-shadow:0 2px 0 #1c0d33,0 0 6px #1c0d33}
 #mainMenu #eggPick::before{content:"";position:absolute;inset:0;z-index:-1;background:url(ui/slab.png) center/100% 100% no-repeat;filter:sepia(1) saturate(2.3) hue-rotate(222deg) brightness(.88)}
@@ -1199,7 +1207,7 @@ dialog.card::backdrop{background:#090c11c9}
 #mainMenu .menu-actions #eggPick[aria-pressed=true]{color:#ffe28a;filter:drop-shadow(0 0 7px #ffc94c)}
 #eggDialog :is(#eggPlay,#eggFeed){background:#ffcf56;border-color:#fff4af;color:#301340;box-shadow:0 0 12px #f7bd4c88}
 #mainMenu #demoCity3.devouring{filter:drop-shadow(0 0 5px #dc83ff)}
-#eggGain{margin:0 auto 5px;padding:6px 14px;min-height:40px;border-color:#ffb347;animation:eggCall 1.1s ease-in-out infinite}
+#eggGain{margin:4px 0;color:#9fdcf2;font:800 14px/1.25 Rubik,sans-serif}
 #eggDialog{margin:auto;width:min(92vw,390px);box-sizing:border-box;text-align:center;border:3px solid #ffb347;border-radius:24px;color:white;overflow:hidden;background:radial-gradient(ellipse 62% 40% at 50% 47%,#ff9d3a59,transparent),radial-gradient(ellipse at 50% 38%,#4a2a74,#150b26 72%);font:500 16px Rubik,sans-serif;padding:20px}
 #eggDialog::backdrop{background:#090620cb}
 #eggDialog h2{margin:0;color:#ffe58d;font-size:23px}
@@ -1838,6 +1846,7 @@ html #act.dzik,html[lang=en] #act.dzik{
     </div>
     <p id="hatReward" translate="no" role="status" hidden></p>
     <p id="careerGain" translate="no" role="status" hidden></p>
+    <p id="eggGain" translate="no" hidden></p>
     <p id="xmasSum" translate="no" hidden></p>
     <p id="eStars" class="stars-line"></p>
     <p id="starHint" class="star-hint" role="status" hidden></p>
@@ -1850,7 +1859,9 @@ html #act.dzik,html[lang=en] #act.dzik{
       <div><dt>Combo</dt><dd id="eCombo">x0</dd></div>
     </dl>
     <p class="coin-reward">Monety za rundę <strong id="eCoins">+0</strong></p>
-    <p id="damageBonus" hidden></p><button id="eggGain" type="button" translate="no" hidden></button>
+    <p id="damageBonus" hidden></p>
+    <p class="small hide" id="adStatus" role="status"></p>
+    <div class="end-foot">
     <div class="round-again">
       <button class="btn" id="again" type="button">Jeszcze raz</button>
       <button class="btn hide" id="nextMap" type="button">Następna mapa<span id="nextSub"></span></button>
@@ -1859,7 +1870,7 @@ html #act.dzik,html[lang=en] #act.dzik{
       <button class="btn alt" id="toMenu" type="button">Menu główne</button>
       <button class="btn upgrade-entry hide" id="showUpgradesEnd" type="button">Ulepszenia</button>
     </div>
-    <p class="small hide" id="adStatus" role="status"></p>
+    </div>
   </section>
 </div>
 
@@ -42812,8 +42823,9 @@ const egg=(()=>{
  }
  function save(){try{localStorage.setItem(key,JSON.stringify({version:2,rounds:n,queue,tastes}));}catch{}}
  function showGain(){
-  gain.hidden=n>=goal||!queue.length;if(gain.hidden)return;
-  gain.textContent=t('Jajo · ','Egg · ')+n+'/'+goal+t(' rund · Nakarm!',' rounds · Feed!');
+  gain.hidden=n>=goal;if(gain.hidden)return;
+  const left=goal-n,last=left%10,few=last>1&&last<5&&(left<12||left>14);
+  gain.textContent=t('🔒 Do Rekina '+(left===1?'jeszcze 1 runda':few?'jeszcze '+left+' rundy':'jeszcze '+left+' rund'),'🔒 Shark · '+left+(left===1?' more round':' more rounds')+' to go');
  }
  let phase='live',begin=0,mark=0,pokes=[],lineAt=0;
  const say=(a,b)=>{$('eggSay').textContent=t(a,b);lineAt=clock;};
@@ -42914,12 +42926,11 @@ const egg=(()=>{
  const spot=e=>{const r=art.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2;aim=Object.assign([x*1.6,(y-.15)*1.6],{at:clock});return [x,y];};
  art.onpointermove=spot;
  art.onpointerdown=e=>{const [x,y]=spot(e);if(queue.length&&x<-.4&&y<-.1)feed();else poke(x<0?1:-1);};
- dlg.onclose=()=>{cancelAnimationFrame(raf);if(phase==='hatch')phase='born';act=null;shown=n;render();showGain();};
+ dlg.onclose=()=>{cancelAnimationFrame(raf);if(phase==='hatch')phase='born';act=null;shown=n;render();};
  $('eggFeed').onclick=feed;
  $('eggClose').onclick=()=>dlg.close();
  $('eggPlay').onclick=()=>{dlg.close();chooseEater();openFeast()};
  pick.onclick=()=>open();
- gain.onclick=open;
  return {goal,open,get rounds(){return n;},get unlocked(){return n===goal||location.search.includes('odblokuj');},render,tick,
   finish(){
    gain.hidden=true;
@@ -42966,7 +42977,7 @@ function openFeast(free=false){
  $('feastBack').onclick=()=>dlg.close();
  dlg.showModal();list.scrollTop=0;
 }
-const BUILD='1231032455';
+const BUILD='1231050002';
 const FIREBASE_CONFIG={apiKey:"AIzaSyAAN0PNxFTBCBizSPm_EAMzwG_dABIWTXA",authDomain:"rozwalka-ae527.firebaseapp.com",databaseURL:"https://rozwalka-ae527-default-rtdb.europe-west1.firebasedatabase.app",projectId:"rozwalka-ae527",storageBucket:"rozwalka-ae527.firebasestorage.app",messagingSenderId:"831456728699",appId:"1:831456728699:web:243a93412da2db74b234de"};
 const NET={on:false,tr:null,uid:null,code:null,host:false,seed:0,room:null,oppId:null,opp:null,out:[],sendT:0,started:false,final:false,ghost:null,tag:null,gx:0,gz:0};
 function netGenWorld(){if(!(NET.on&&NET.seed)){genWorld();return;}const old=Math.random;let a=NET.seed>>>0;
