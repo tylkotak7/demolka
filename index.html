@@ -5159,7 +5159,9 @@ function bossRain(x,z,wait,r,y=34){
  const mark=dnDecal();mark.position.set(x,.12,z);mark.scale.setScalar(r);boss.shells.push({x0:x,y0:y,z0:z,x,z,t:0,T:wait,ball,mark,r});
 }
 function tankStep(T,dt,sc){
- const ts=sc*1.02,R=2.75*ts+.7*P.scale,dx=P.x-T.x,dz=P.z-T.z,d=Math.hypot(dx,dz)||1,phase=bossPhase(T);T.g.scale.setScalar(ts);T.t+=dt;T.kick=Math.max(0,T.kick-dt*2.6);
+ const ts=sc*1.02,dx=P.x-T.x,dz=P.z-T.z,d=Math.hypot(dx,dz)||1,phase=bossPhase(T);
+ // Zderzenie liczone od ryja dzika i od pługa, żeby modele stykały się, a nie wchodziły w siebie.
+ const R=mode==='dzik'?(2.85+.45*Math.max(0,(dx*Math.sin(T.dir)+dz*Math.cos(T.dir))/d))*ts+(.7+.8*Math.abs((dx*Math.sin(P.dir)+dz*Math.cos(P.dir))/d))*P.scale:2.75*ts+.7*P.scale;T.g.scale.setScalar(ts);T.t+=dt;T.kick=Math.max(0,T.kick-dt*2.6);
  let want=0,turn=0,sway=0,squash=1;const face=Math.atan2(dx,dz),off=a=>Math.atan2(Math.sin(a),Math.cos(a)),go=m=>{T.mode=m;T.t=0;boss.laser.visible=boss.aim.visible=boss.lane.visible=boss.halo.visible=false;};
  const rev=()=>{go('rev');T.ram=face;if(!playFx('czolg-ryk',T.x,T.z,.9,.8,1.08,70))noise(.4,120,.4,'lowpass');};
  const open=()=>{go('hot');boss.call=phase>1&&jetsLeft().length>0;bossReady(.35);popup(careerT('TERAZ! ATAKUJ!','NOW! ATTACK!'),T.x,4.4*ts,T.z,'gold');if(canHear()){ring(660,.1,.25);ring(990,.08,.35);}};
@@ -5236,7 +5238,7 @@ function tankStep(T,dt,sc){
  T.eyes.forEach((e,k)=>{const r=.1;e.pupil.position.x=dizzy?r*Math.cos(clock*11+k*2):0;e.pupil.position.y=dizzy?r*Math.sin(clock*11+k*2):-.03;e.iris.material.color.setHex(T.mode==='hot'?0x9fd8ff:phase===3||angry?0xff3a20:0xffb21e);});
  // Uszkodzenia widać: w fazie 2 dymi, w 3 płonie.
  if(phase>1&&T.mode!=='drop'&&(T.puff-=dt)<=0){T.puff=phase===3?.09:.2;const x=T.x-Math.sin(T.dir)*2.1*ts,z=T.z-Math.cos(T.dir)*2.1*ts;dustBurst(x,2.4*ts,z,METAL,1,.8*ts,true);if(phase===3)spawnRaw(x+(Math.random()-.5)*ts,2*ts,z+(Math.random()-.5)*ts,FIRE_COLS[Math.random()*3|0],LIGHT,(Math.random()-.5)*2,4+Math.random()*3,(Math.random()-.5)*2);}
- if(T.mode==='drop')return;
+ if(T.mode==='drop'){if(T.landed&&scatterT<=0)separateDino(T,R+.1);return;}
  playFx('czolg-silnik',T.x,T.z,T.mode==='ram'||T.mode==='rev'?.95:.55,T.mode==='ram'?1.2:3.1,T.mode==='rev'||T.mode==='ram'?1.35:1,46);
  const crush=T.mode==='ram'?2.7*ts:2.2*ts,high=T.mode==='ram'?3.8*sc:2.8*sc;
  netRemote=true;for(const f of [2,0])query(T.x+Math.sin(T.dir)*f*ts,T.z+Math.cos(T.dir)*f*ts,crush,i=>{if(vy[i]<high)breakV(i,Math.sin(T.dir)*(3+T.v*.6),2+Math.random()*3,Math.cos(T.dir)*(3+T.v*.6),false);});netRemote=false;
@@ -35633,7 +35635,7 @@ function updModels(dt){
 const weatherLooks={
  dino:{fog:0x4a3a2a,sky:0xa04a1e,zenith:0x1a1010,particle:0x7a746c,near:14,far:30,dim:.5},
  rzym:{fog:0x7a4a36,sky:0xe0642a,zenith:0x2c1a20,particle:0xb8aca0,near:8,far:60,dim:.6},
- zakopane:{fog:0xc2d4e7,sky:0xc9d7e3,zenith:0x839ebd,particle:0xf4faff,near:17,far:39,dim:.73},
+ zakopane:{fog:0xc2d4e7,sky:0xc9d7e3,zenith:0x839ebd,particle:0xf4faff,near:-10,far:95,dim:.88,grains:.65},
  egipt:{fog:0xc9985f,sky:0xe3b57c,zenith:0xc49558,particle:0xf2cf96,near:-8,far:78,dim:.86,grains:.4}
 };
 const weatherGeometry=new THREE.BufferGeometry(),WEATHER_COUNT=1600;
@@ -42522,7 +42524,7 @@ function openFeast(free=false){
  $('feastBack').onclick=()=>dlg.close();
  dlg.showModal();list.scrollTop=0;
 }
-const BUILD='1231095352';
+const BUILD='1231114721';
 const FIREBASE_CONFIG={apiKey:"AIzaSyAAN0PNxFTBCBizSPm_EAMzwG_dABIWTXA",authDomain:"rozwalka-ae527.firebaseapp.com",databaseURL:"https://rozwalka-ae527-default-rtdb.europe-west1.firebasedatabase.app",projectId:"rozwalka-ae527",storageBucket:"rozwalka-ae527.firebasestorage.app",messagingSenderId:"831456728699",appId:"1:831456728699:web:243a93412da2db74b234de"};
 const NET={on:false,tr:null,uid:null,code:null,host:false,seed:0,room:null,oppId:null,opp:null,out:[],sendT:0,started:false,final:false,ghost:null,tag:null,gx:0,gz:0};
 function netGenWorld(){if(!(NET.on&&NET.seed)){genWorld();return;}const old=Math.random;let a=NET.seed>>>0;
