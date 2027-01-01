@@ -2582,6 +2582,8 @@ const qualityModes=[
  {ratio:1.15,shadowSize:512,focus:false},
  {ratio:1.4,shadowSize:1024,focus:true}
 ];
+// Liczba świateł zmienia się tylko pod planszą wczytywania. Zmiana w trakcie gry kazałaby telefonowi zbudować od nowa wszystkie materiały.
+let lightTier=3;
 let qualityDrops=0,quality=3,focusTarget=null,bloomTarget=null,pixelRatio=1,qualityTime=0,qualityFrames=0,fastWindows=0;
 function resize(){
  const settings=qualityModes[quality];
@@ -2634,11 +2636,12 @@ function setQuality(level){
 }
 function applyQualityPreference(){
  qualityTime=qualityFrames=fastWindows=0;
- setQuality(qualityPresets[prefs.quality]);
+ setQuality(qualityPresets[prefs.quality]);lightTier=quality;
 }
 function measureQuality(elapsed){
  if(prefs.quality!=='auto')return;
- if(state==='menu'||document.hidden||elapsed>0.25){
+ // Pierwsze chwile rundy to rozbieg, nie miara telefonu.
+ if(state==='menu'||document.hidden||elapsed>0.25||state==='play'&&playT<2){
   qualityTime=qualityFrames=fastWindows=0;
   return;
  }
@@ -7785,15 +7788,15 @@ function windLesson(c){
   c.on=false;coachHide();return;
  }
  if(c.step!==c.card){
-  const pc=coachKeys(),copy=en?[
-   [pc?'Move: WASD or arrows':'Drag to move','Steer your tornado up the street.'],
+  const pc=coachKeys(),boar=mode!=='tornado',copy=en?[
+   [pc?'Move: WASD or arrows':'Drag to move',boar?'Run up the street.':'Steer your tornado up the street.'],
    ['Smash small objects','Hit crates and cars to grow.'],
-   [pc?'SPACE to WHIRL':'Tap WHIRL','Pull in more debris and break walls.'],
+   boar?[pc?'SPACE to CHARGE':'Tap CHARGE','A heavy hit that crushes walls.']:[pc?'SPACE to WHIRL':'Tap WHIRL','Pull in more debris and break walls.'],
    ['Go for a star','Destroy '+AURORA_STARS[0]+'% of the city.']
   ]:[
-   [pc?'Ruch: WASD lub strzałki':'Przeciągnij palcem','Poprowadź tornado w górę ulicy.'],
+   [pc?'Ruch: WASD lub strzałki':'Przeciągnij palcem',boar?'Biegnij dzikiem w górę ulicy.':'Poprowadź tornado w górę ulicy.'],
    ['Niszcz i rośnij','Wjedź w skrzynie i auta.'],
-   [pc?'SPACJA to WIR':'Dotknij WIR','Wciągnij więcej gruzu i krusz ściany.'],
+   boar?[pc?'SPACJA to SZARŻA':'Dotknij SZARŻA','Mocne uderzenie, które kruszy ściany.']:[pc?'SPACJA to WIR':'Dotknij WIR','Wciągnij więcej gruzu i krusz ściany.'],
    ['Zdobądź gwiazdkę','Zniszcz '+AURORA_STARS[0]+'% miasta.']
   ];
   const card=$('windLesson');
@@ -30716,7 +30719,7 @@ const actionLights=(()=>{
  }
  return function(){
   layers.count=0;key.intensity=beacon.intensity=0;
-  key.visible=quality>=2;beacon.visible=quality===3;
+  key.visible=lightTier>=2;beacon.visible=lightTier===3;
   if((state!=='play'&&state!=='paused')||flyover)return;
   const night=nightOn?1:.42,quiet=reducedMotion.matches,windMode=mode==='tornado';
   if(!windMode&&scatterT<=0&&boar.visible){
@@ -42241,7 +42244,7 @@ function beginFlyover(){
  flyover.intro=coach.aurora;
  if(flyover.intro){
   $('arrivalTitle').textContent='AURORA';
-  $('arrivalMode').textContent='TORNADO  ·  60 S';
+  $('arrivalMode').textContent=(mode==='tornado'?'TORNADO':window.GAME_LANG==='en'?'BOAR':'DZIK')+'  ·  60 S';
  }
  $('arrival').style.opacity='1';document.body.classList.add('arriving');
  if(pplMesh.visible){updLife(0,true);updateStreet(0);}
@@ -42524,7 +42527,7 @@ function openFeast(free=false){
  $('feastBack').onclick=()=>dlg.close();
  dlg.showModal();list.scrollTop=0;
 }
-const BUILD='1231114721';
+const BUILD='0101095859';
 const FIREBASE_CONFIG={apiKey:"AIzaSyAAN0PNxFTBCBizSPm_EAMzwG_dABIWTXA",authDomain:"rozwalka-ae527.firebaseapp.com",databaseURL:"https://rozwalka-ae527-default-rtdb.europe-west1.firebasedatabase.app",projectId:"rozwalka-ae527",storageBucket:"rozwalka-ae527.firebasestorage.app",messagingSenderId:"831456728699",appId:"1:831456728699:web:243a93412da2db74b234de"};
 const NET={on:false,tr:null,uid:null,code:null,host:false,seed:0,room:null,oppId:null,opp:null,out:[],sendT:0,started:false,final:false,ghost:null,tag:null,gx:0,gz:0};
 function netGenWorld(){if(!(NET.on&&NET.seed)){genWorld();return;}const old=Math.random;let a=NET.seed>>>0;
@@ -42849,7 +42852,7 @@ let roundFree=false,auroraVisit=false;
 function startGame(m,free=false,auroraIntro=false,asEater=false){
  showPrize(boarBody,0,worn[0]);showPrize(storm.face,1,worn[1]);
  impactStars.reset();
- coach.aurora=auroraIntro&&m==='tornado'&&mapId==='city3'&&!free&&!NET.on;
+ coach.aurora=auroraIntro&&mapId==='city3'&&!free&&!NET.on;
  clearImpact();bacaStop(true);epi=null;drawMix();xmasStart(m,free);
  duelLost=false;
  clearLinerFilm();
@@ -43526,7 +43529,7 @@ function chooseEater(){
  if(!egg.unlocked){egg.open();return;}
  setHomeEater(true);homeDirty=true;if(!mapUnlocked(mapId))mapId=campaignTarget();updateCampaignHome();
 }
-function readCampaignCharacter(){try{return localStorage.getItem('rozwalka_kampania_postac')==='dzik'?'dzik':'tornado';}catch(e){return 'tornado';}}
+function readCampaignCharacter(){try{return localStorage.getItem('rozwalka_kampania_postac')==='tornado'?'tornado':'dzik';}catch(e){return 'dzik';}}
 function renderCampaignButtons(){
  for(const [button,char] of [['homeDzik','dzik'],['homeTornado','tornado']])$(button).setAttribute('aria-pressed',String(homeChar()===char));
  const open=egg.unlocked,button=$('homeEater');
@@ -43749,7 +43752,7 @@ function updateNextMap(){
  button.parentElement.classList.remove('campaign-first');
  // Po powitalnej Aurorze gracz sam decyduje: kampania, jeszcze raz albo menu.
  if(auroraVisit&&inAurora()&&!NET.on){
-  // Aurora jest zawsze tornadem, a kampania postacią wybraną wcześniej przez gracza.
+  // Powitalną Aurorę gra dzik, a kampanię postać wybrana wcześniej przez gracza (na początku też dzik).
   selChar=readCampaignCharacter();
   updateCampaignHome();
   button.firstChild.data=$('continueLabel').dataset.pl;
@@ -44129,17 +44132,37 @@ function openRound(run,after,devour=false){
 }
 function endLoad(){loadMap.on=false;if(flyover)flyover.age=0;$('loadMap').classList.add('out');setTimeout(()=>{if(!loadMap.on)$('loadMap').hidden=true;},380);const after=loadMap.after;loadMap.after=null;after?.();}
 function warmMap(t0){
- // Kompilujemy tylko to, co widać na tej mapie. Bez wsparcia przeglądarki skończy się zwykłym, dłuższym pierwszym rysowaniem pod planszą.
- const seen={traverse:f=>{scene.traverseVisible(f);if(mapId==='port')for(const k of ['wave','flood'])gdParts[k]?.traverse(f);},traverseVisible:()=>{}};let done=false;
- const draw=()=>{if(done)return;done=true;let n=0,last=0;
+ // Kompilujemy to, co widać na tej mapie, i efekty niszczenia, które pokażą się dopiero przy pierwszym uderzeniu.
+ // Bez wsparcia przeglądarki skończy się zwykłym, dłuższym pierwszym rysowaniem pod planszą.
+ const seen={traverse:f=>{scene.traverseVisible(f);for(const o of warmEffects())o.traverse(f);if(mapId==='port')for(const k of ['wave','flood'])gdParts[k]?.traverse(f);},traverseVisible:()=>{}};
+ const late=()=>performance.now()-t0>15000;
+ const compile=next=>{let done=false;const go=()=>{if(!done){done=true;clearTimeout(slow);next();}},slow=setTimeout(go,9000);
+  lightTier=quality;actionLights();
+  try{if(flyover)camera.position.copy(flyover.origin);// Przy najwyższej jakości obraz idzie najpierw do bufora i materiały mają wtedy inną wersję.
+   const old=renderer.getRenderTarget();renderer.setRenderTarget(qualityModes[quality].focus?focusTarget:null);
+   const ready=renderer.compileAsync(seen,camera,scene);renderer.setRenderTarget(old);ready.then(go,go);}catch(e){go();}};
+ const draw=probe=>{let n=0,last=0,calm=0,sum=0;
   const step=now=>{if(state!=='play'){endLoad();return;} // np. wyjście do menu
    if(flyover)flyover.age=0;try{if(flyover)drawFlyover(0);else render();}catch(e){endLoad();throw e;}
-   const smooth=last&&now-last<140;last=now;n++;
-   if(n>=3&&smooth||n>=12||performance.now()-t0>15000)endLoad();else requestAnimationFrame(step);};
+   const gap=last?now-last:0;last=now;n++;
+   if(n>=3&&gap&&gap<140){calm++;if(calm>1)sum+=gap;}
+   if(late()||n>=(probe?24:12)&&calm<2){if(probe&&tune(200))compile(()=>draw(false));else endLoad();return;}
+   if(calm>=(probe?8:1)){if(probe&&tune(sum/(calm-1)))compile(()=>draw(false));else endLoad();return;}
+   requestAnimationFrame(step);};
   requestAnimationFrame(step);};
- const slow=setTimeout(draw,9000);
- try{if(flyover)camera.position.copy(flyover.origin);renderer.compileAsync(seen,camera,scene).then(()=>{clearTimeout(slow);draw();},draw);}catch(e){clearTimeout(slow);draw();}
+ // Jakość dobieramy tutaj, a nie w pierwszych sekundach gry, gdy każda zmiana byłaby widoczna jako przycięcie.
+ const tune=ms=>{
+  if(prefs.quality!=='auto'||late()||ms<=22)return false;
+  const level=Math.max(0,quality-(ms>45?2:1));if(level===quality)return false;
+  setQuality(level);qualityDrops++;return true;};
+ compile(()=>draw(true));
 }
+// Ukryte na starcie rysowane obiekty, których pierwsze pokazanie w grze budowałoby nowy program graficzny.
+function warmEffects(){
+ const hero=mode==='tornado'?tor:boar;
+ // Ziemia w kraterach powstaje dopiero przy pierwszej dziurze, więc materiał pokazujemy na próbnym obiekcie.
+ const dirt=new THREE.Mesh(new THREE.BufferGeometry(),soilMat);dirt.receiveShadow=true;
+ return [...scene.children.filter(o=>!o.visible&&o.material),dirt,hero];}
 const startChosenRound=player=>openRound(()=>player==='tornado'?startGame(player):playWithTut('dzik'));
 function startChosen(){
  if(homeEater&&!SHARK){openFeast(freeSelect);return;}
@@ -44282,9 +44305,9 @@ function frame(now){requestAnimationFrame(frame);fpsTick(now);
 if(eaterLink){freeSelect=false;mapId='city3';startGame('dzik');}
 if(firstVisit){
  const previousCharacter=selChar;
- freeSelect=false;mapId='city3';
- startGame('tornado',false,true);
- selChar=previousCharacter;auroraVisit=true;
+ freeSelect=false;mapId='city3';selChar='dzik';
+ // Ta sama plansza wczytywania co z menu: modele i programy graficzne są gotowe, zanim gracz ruszy.
+ openRound(()=>{startGame('dzik',false,true);selChar=previousCharacter;auroraVisit=true;});
  // Karty z instrukcją są już zbędne. Nauka szarży czeka na pierwszą rundę dzikiem.
  try{localStorage.setItem('rozwalka_tut','1');}catch{}
  try{localStorage.setItem(auroraKey,'1');}catch{}
